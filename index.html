@@ -27,25 +27,21 @@ body{font-family:-apple-system,'Microsoft YaHei',sans-serif;background:var(--bg)
 .btn:disabled{opacity:.4;transform:none;box-shadow:none;cursor:not-allowed}
 .loading{display:none;text-align:center;padding:40px}
 .loading.show{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 .spinner{width:44px;height:44px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin 0.7s linear infinite;margin:0 auto 20px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .loading-msg{color:var(--muted);font-size:15px}
-.result{display:none;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px;margin-bottom:24px;text-align:left;line-height:2.2;animation:fadeIn .4s}
-.result.show{display:block}
+.result{display:none;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px;margin-bottom:24px;text-align:left;line-height:2.2}
+.result.show{display:block;animation:fadeIn .4s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 .result h3{color:var(--blue);font-size:18px;margin:28px 0 8px;padding-bottom:8px;border-bottom:1px solid var(--border)}
 .result h3:first-child{margin-top:0}
-.btn-bar{display:none;gap:12px;justify-content:center;margin-bottom:48px}
-.btn-bar.show{display:flex;animation:fadeIn .4s}
-.btn-outline{padding:12px 28px;background:transparent;border:2px solid var(--green);color:var(--green);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
-.btn-outline:hover{background:rgba(34,197,94,.1)}
 .history{margin-top:40px;text-align:left}
 .history h4{color:var(--muted);font-size:13px;margin-bottom:12px;letter-spacing:1px}
 .hist-item{display:inline-block;padding:8px 16px;background:var(--card);border:1px solid var(--border);border-radius:20px;margin:4px 6px 4px 0;cursor:pointer;font-size:13px;color:var(--text);transition:all .2s}
 .hist-item:hover{border-color:var(--blue);color:var(--blue)}
 .footer{text-align:center;margin-top:48px;padding:24px 0;border-top:1px solid var(--border);color:var(--muted);font-size:13px}
 .footer a{color:var(--blue);text-decoration:none}
-@media(max-width:600px){.hero h1{font-size:36px}.btn-bar{flex-direction:column}}
+@media(max-width:600px){.hero h1{font-size:36px}}
 </style>
 </head>
 <body>
@@ -65,8 +61,8 @@ body{font-family:-apple-system,'Microsoft YaHei',sans-serif;background:var(--bg)
 <div class="input-wrap">
 <label>🖼️ 产品图片（可选）</label>
 <div id="dropZone" style="border:2px dashed var(--border);border-radius:12px;padding:24px;text-align:center;cursor:pointer;margin-bottom:18px" onclick="document.getElementById('imgInput').click()">
-  <div id="dropText" style="color:var(--muted);font-size:14px">📷 点击或拖拽上传产品图片<br><span style="font-size:12px">AI 将根据图片自动识别产品特征</span></div>
-  <img id="preview" style="display:none;max-width:100%;max-height:180px;border-radius:8px;margin:8px auto 0">
+<div id="dropText" style="color:var(--muted);font-size:14px">📷 点击或拖拽上传产品图片<br><span style="font-size:12px">AI 将根据图片自动识别产品特征</span></div>
+<img id="preview" style="display:none;max-width:100%;max-height:180px;border-radius:8px;margin:8px auto 0">
 </div>
 <input type="file" id="imgInput" accept="image/*" style="display:none" onchange="handleImage(this.files[0])">
 
@@ -82,20 +78,11 @@ body{font-family:-apple-system,'Microsoft YaHei',sans-serif;background:var(--bg)
 <button class="btn" id="submitBtn" onclick="generate()">✨ 生成营销方案</button>
 </div>
 
-<div class="loading" id="loading">
-<div class="spinner"></div>
-<p class="loading-msg">AI 正在分析市场并生成方案...</p>
-</div>
-
+<div class="loading" id="loading"><div class="spinner"></div><p class="loading-msg">AI 正在分析市场并生成方案...</p></div>
 <div class="result" id="result"></div>
 
-<div class="btn-bar" id="btnBar">
-<button class="btn-outline" onclick="exportDoc()">📄 导出方案文档</button>
-</div>
-
 <div class="history" id="historyWrap" style="display:none">
-<h4>📋 最近生成</h4>
-<div id="historyList"></div>
+<h4>📋 最近生成</h4><div id="historyList"></div>
 </div>
 
 <div class="footer">
@@ -105,8 +92,7 @@ body{font-family:-apple-system,'Microsoft YaHei',sans-serif;background:var(--bg)
 </div>
 
 <script>
-let mode='comprehensive',currentProduct='',currentContent='',imageBase64='';
-
+let mode='comprehensive',currentProduct='',imageBase64='';
 const dz=document.getElementById('dropZone');
 dz.addEventListener('dragover',e=>{e.preventDefault();dz.style.borderColor='var(--blue)'});
 dz.addEventListener('dragleave',()=>{dz.style.borderColor='var(--border)'});
@@ -115,12 +101,7 @@ dz.addEventListener('drop',e=>{e.preventDefault();dz.style.borderColor='var(--bo
 function handleImage(file){
   if(!file||!file.type.startsWith('image/')){alert('请选择图片文件');return}
   const r=new FileReader();
-  r.onload=e=>{
-    imageBase64=e.target.result.split(',')[1];
-    document.getElementById('preview').src=e.target.result;
-    document.getElementById('preview').style.display='block';
-    document.getElementById('dropText').style.display='none';
-  };
+  r.onload=e=>{imageBase64=e.target.result.split(',')[1];document.getElementById('preview').src=e.target.result;document.getElementById('preview').style.display='block';document.getElementById('dropText').style.display='none'};
   r.readAsDataURL(file);
 }
 
@@ -131,23 +112,21 @@ async function generate(){
   const platform=document.getElementById('platform').value;
   if(!product){alert('请输入产品名称');return}
   currentProduct=product;
-  const btn=document.getElementById('submitBtn'),loading=document.getElementById('loading'),result=document.getElementById('result'),bar=document.getElementById('btnBar');
-  btn.disabled=true;loading.classList.add('show');result.classList.remove('show');bar.classList.remove('show');
-  const prompts={comprehensive:`请为"${product}"制定完整营销方案。平台：${platform}。按格式输出：市场分析、3套文案(价格驱动/品质驱动/社交裂变)、产品图Prompt(Midjourney/DALL-E)、推广建议。`,copywriting:`请为"${product}"写3套不同风格营销文案(价格驱动/品质驱动/社交裂变)。平台：${platform}。`,prompt:`请为"${product}"设计2组产品图Prompt(Midjourney/DALL-E)，含场景、风格、光线、构图描述。平台：${platform}。`};
+  const btn=document.getElementById('submitBtn'),loading=document.getElementById('loading'),result=document.getElementById('result');
+  btn.disabled=true;loading.classList.add('show');result.classList.remove('show');
+  const prompts={
+    comprehensive:'请为"'+product+'"制定完整营销方案。平台：'+platform+'。按格式输出：市场分析、3套文案(价格驱动/品质驱动/社交裂变)、产品图Prompt(Midjourney/DALL-E)、推广建议。',
+    copywriting:'请为"'+product+'"写3套不同风格营销文案(价格驱动/品质驱动/社交裂变)。平台：'+platform+'。',
+    prompt:'请为"'+product+'"设计2组产品图Prompt(Midjourney/DALL-E)，含场景、风格、光线、构图描述。平台：'+platform+'。'
+  };
   try{
     const resp=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product,platform,type:mode,prompt:prompts[mode],image:imageBase64})});
     const data=await resp.json();
-    currentContent=data.content;
     result.innerHTML=data.content.replace(/\n/g,'<br>').replace(/## (.*)/g,'<h3>$1</h3>');
-    result.classList.add('show');bar.classList.add('show');
+    result.classList.add('show');
     loadHistory();
   }catch(e){result.innerHTML='❌ 生成失败，请重试';result.classList.add('show')}
   btn.disabled=false;loading.classList.remove('show');
-}
-
-async function exportDoc(){
-  const resp=await fetch('/api/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:currentProduct,platform:document.getElementById('platform').value,content:currentContent})});
-  const blob=await resp.blob();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='';a.click();URL.revokeObjectURL(a.href)
 }
 
 async function loadHistory(){
@@ -155,19 +134,18 @@ async function loadHistory(){
     const r=await fetch('/api/history');const data=await r.json();
     if(!data.length)return;
     document.getElementById('historyWrap').style.display='block';
-    document.getElementById('historyList').innerHTML=data.reverse().slice(0,10).map(h=>`<span class="hist-item" onclick="loadRecord('${h.product}','${h.platform}')">${h.product}</span>`).join('');
+    document.getElementById('historyList').innerHTML=data.reverse().slice(0,10).map(h=>'<span class="hist-item" onclick="loadRecord(\''+h.product+'\',\''+h.platform+'\')">'+h.product+'</span>').join('');
     window._h=data;
   }catch(e){}
 }
 function loadRecord(p,pl){
   const rec=window._h.find(h=>h.product===p&&h.platform===pl);
   if(!rec)return;
-  currentProduct=rec.product;currentContent=rec.content;
+  currentProduct=rec.product;
   document.getElementById('product').value=rec.product;
   document.getElementById('platform').value=rec.platform;
   document.getElementById('result').innerHTML=rec.content.replace(/\n/g,'<br>').replace(/## (.*)/g,'<h3>$1</h3>');
   document.getElementById('result').classList.add('show');
-  document.getElementById('btnBar').classList.add('show');
 }
 loadHistory();
 </script>
