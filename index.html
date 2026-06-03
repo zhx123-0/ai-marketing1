@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 电商营销助手</title>
+<style>
+:root{--bg:#0a0e17;--card:#111827;--border:#1e293b;--text:#cbd5e1;--muted:#64748b;--blue:#38bdf8;--green:#22c55e}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh}
+.container{max-width:800px;margin:0 auto;padding:40px 20px}
+h1{color:#fff;font-size:26px;text-align:center;margin-bottom:8px}
+.sub{text-align:center;color:var(--muted);margin-bottom:32px;font-size:14px}
+.back{color:var(--blue);text-decoration:none;font-size:14px}
+
+.input-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:20px}
+.input-card label{display:block;color:#fff;font-size:15px;margin-bottom:8px;font-weight:600}
+.input-card input,.input-card select{width:100%;padding:12px 16px;background:#0a0e17;border:1px solid var(--border);border-radius:10px;color:#fff;font-size:15px;margin-bottom:16px;outline:none}
+.input-card input:focus,.input-card select:focus{border-color:var(--blue)}
+.input-card button{width:100%;padding:14px;background:var(--blue);color:#000;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
+.input-card button:hover{opacity:.9}
+.input-card button:disabled{opacity:.5;cursor:not-allowed}
+
+.result-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-top:20px;display:none;white-space:pre-wrap;line-height:1.8}
+.result-card.show{display:block}
+.result-card h3{color:var(--blue);margin:16px 0 8px}
+.loading{text-align:center;padding:40px;display:none}
+.loading.show{display:block}
+.spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:24px}
+.tag{padding:8px 18px;background:var(--card);border:1px solid var(--border);border-radius:20px;color:var(--text);cursor:pointer;font-size:13px;transition:all .3s}
+.tag:hover,.tag.active{border-color:var(--blue);color:var(--blue);background:rgba(56,189,248,.1)}
+
+.footer{text-align:center;margin-top:40px;border-top:1px solid var(--border);padding-top:20px}
+.footer a{color:var(--blue);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="container">
+<a href="/" class="back">← 返回主页</a>
+<h1>🤖 AI 电商营销助手</h1>
+<p class="sub">输入产品 → AI 自动生成营销方案 + 文案 + 产品图 Prompt</p>
+
+<div class="tags">
+<span class="tag active" onclick="setType(this,'comprehensive')">📊 全套方案</span>
+<span class="tag" onclick="setType(this,'copywriting')">📝 只写文案</span>
+<span class="tag" onclick="setType(this,'prompt')">🎨 只出图Prompt</span>
+</div>
+
+<div class="input-card">
+<label>产品名称 / 描述</label>
+<input type="text" id="product" placeholder="例如：降噪蓝牙耳机、瑜伽服、便携咖啡机">
+<label>目标平台</label>
+<select id="platform">
+<option value="Shopee">Shopee</option>
+<option value="TikTok Shop">TikTok Shop</option>
+<option value="Lazada">Lazada</option>
+<option value="独立站">独立站</option>
+<option value="全平台">全平台</option>
+</select>
+<button id="submitBtn" onclick="generate()">🚀 生成营销方案</button>
+</div>
+
+<div class="loading" id="loading">
+<div class="spinner"></div>
+<p style="color:var(--muted)">AI 正在分析市场并生成方案...</p>
+</div>
+
+<div class="result-card" id="result"></div>
+
+<div class="footer"><a href="/">← zhanghaixin.top</a></div>
+</div>
+
+<script>
+let analysisType = 'comprehensive';
+
+function setType(el, type) {
+  analysisType = type;
+  document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+async function generate() {
+  const product = document.getElementById('product').value.trim();
+  const platform = document.getElementById('platform').value;
+  if (!product) { alert('请输入产品名称'); return; }
+
+  const btn = document.getElementById('submitBtn');
+  const loading = document.getElementById('loading');
+  const result = document.getElementById('result');
+
+  btn.disabled = true; loading.classList.add('show'); result.classList.remove('show');
+
+  const prompts = {
+    comprehensive: `请为"${product}"制定完整的营销方案。目标平台：${platform}。请按格式输出市场分析、3套营销文案、产品图Prompt、推广建议。`,
+    copywriting: `请为"${product}"撰写3套不同风格的营销文案（价格驱动型/品质驱动型/社交裂变型）。目标平台：${platform}。`,
+    prompt: `请为"${product}"设计2组产品渲染图Prompt（Midjourney/DALL-E可用），包含场景、风格、光线、构图描述。目标平台：${platform}。`
+  };
+
+  try {
+    const resp = await fetch('/api/generate', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({product, platform, type: analysisType, prompt: prompts[analysisType]})
+    });
+    const data = await resp.json();
+    result.innerHTML = data.content.replace(/\n/g,'<br>').replace(/## (.*)/g,'<h3>$1</h3>');
+    result.classList.add('show');
+  } catch(e) {
+    result.innerHTML = '❌ 生成失败，请检查后端服务是否运行';
+    result.classList.add('show');
+  }
+  btn.disabled = false; loading.classList.remove('show');
+}
+</script>
+</body>
+</html>
