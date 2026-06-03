@@ -4,115 +4,172 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI 电商营销助手</title>
 <style>
-:root{--bg:#0a0e17;--card:#111827;--border:#1e293b;--text:#cbd5e1;--muted:#64748b;--blue:#38bdf8;--green:#22c55e}
+:root{--bg:#0a0e17;--card:#111827;--border:#1e293b;--text:#cbd5e1;--muted:#64748b;--blue:#38bdf8;--green:#22c55e;--purple:#a78bfa}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,'Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh}
-.container{max-width:800px;margin:0 auto;padding:40px 20px}
-h1{color:#fff;font-size:26px;text-align:center;margin-bottom:8px}
-.sub{text-align:center;color:var(--muted);margin-bottom:32px;font-size:14px}
-.back{color:var(--blue);text-decoration:none;font-size:14px}
-
-.input-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:20px}
-.input-card label{display:block;color:#fff;font-size:15px;margin-bottom:8px;font-weight:600}
-.input-card input,.input-card select{width:100%;padding:12px 16px;background:#0a0e17;border:1px solid var(--border);border-radius:10px;color:#fff;font-size:15px;margin-bottom:16px;outline:none}
-.input-card input:focus,.input-card select:focus{border-color:var(--blue)}
-.input-card button{width:100%;padding:14px;background:var(--blue);color:#000;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
-.input-card button:hover{opacity:.9}
-.input-card button:disabled{opacity:.5;cursor:not-allowed}
-
-.result-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-top:20px;display:none;white-space:pre-wrap;line-height:1.8}
-.result-card.show{display:block}
-.result-card h3{color:var(--blue);margin:16px 0 8px}
-.loading{text-align:center;padding:40px;display:none}
+body{font-family:-apple-system,'Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.container{max-width:780px;margin:0 auto;padding:50px 24px;text-align:center}
+.back{color:var(--muted);text-decoration:none;font-size:14px;display:inline-block;margin-bottom:16px}
+.back:hover{color:var(--blue)}
+.hero{margin-bottom:48px}
+.hero h1{font-size:48px;color:#fff;margin-bottom:12px}
+.hero span{background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero .sub{color:var(--muted);font-size:16px;max-width:500px;margin:0 auto;line-height:1.7}
+.modes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:32px}
+.mode{padding:10px 22px;background:var(--card);border:1px solid var(--border);border-radius:24px;cursor:pointer;font-size:14px;color:var(--text);transition:all .3s}
+.mode:hover{border-color:var(--blue)}
+.mode.active{background:rgba(56,189,248,.12);border-color:var(--blue);color:var(--blue);font-weight:600}
+.input-wrap{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;margin-bottom:32px;text-align:left}
+.input-wrap label{display:block;color:#fff;font-size:14px;font-weight:600;margin:0 0 8px 4px}
+.input-wrap input,.input-wrap select{width:100%;padding:14px 18px;background:#0a0e17;border:1px solid var(--border);border-radius:12px;color:#fff;font-size:16px;margin-bottom:18px;outline:none;transition:border-color .3s}
+.input-wrap input:focus,.input-wrap select:focus{border-color:var(--blue)}
+.btn{width:100%;padding:15px;background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;transition:all .3s}
+.btn:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 8px 30px rgba(56,189,248,.2)}
+.btn:disabled{opacity:.4;transform:none;box-shadow:none;cursor:not-allowed}
+.loading{display:none;text-align:center;padding:40px}
 .loading.show{display:block}
-.spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.spinner{width:44px;height:44px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin 0.7s linear infinite;margin:0 auto 20px}
 @keyframes spin{to{transform:rotate(360deg)}}
-
-.tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:24px}
-.tag{padding:8px 18px;background:var(--card);border:1px solid var(--border);border-radius:20px;color:var(--text);cursor:pointer;font-size:13px;transition:all .3s}
-.tag:hover,.tag.active{border-color:var(--blue);color:var(--blue);background:rgba(56,189,248,.1)}
-
-.footer{text-align:center;margin-top:40px;border-top:1px solid var(--border);padding-top:20px}
+.loading-msg{color:var(--muted);font-size:15px}
+.result{display:none;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px;margin-bottom:24px;text-align:left;line-height:2.2;animation:fadeIn .4s}
+.result.show{display:block}
+.result h3{color:var(--blue);font-size:18px;margin:28px 0 8px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.result h3:first-child{margin-top:0}
+.btn-bar{display:none;gap:12px;justify-content:center;margin-bottom:48px}
+.btn-bar.show{display:flex;animation:fadeIn .4s}
+.btn-outline{padding:12px 28px;background:transparent;border:2px solid var(--green);color:var(--green);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-outline:hover{background:rgba(34,197,94,.1)}
+.history{margin-top:40px;text-align:left}
+.history h4{color:var(--muted);font-size:13px;margin-bottom:12px;letter-spacing:1px}
+.hist-item{display:inline-block;padding:8px 16px;background:var(--card);border:1px solid var(--border);border-radius:20px;margin:4px 6px 4px 0;cursor:pointer;font-size:13px;color:var(--text);transition:all .2s}
+.hist-item:hover{border-color:var(--blue);color:var(--blue)}
+.footer{text-align:center;margin-top:48px;padding:24px 0;border-top:1px solid var(--border);color:var(--muted);font-size:13px}
 .footer a{color:var(--blue);text-decoration:none}
+@media(max-width:600px){.hero h1{font-size:36px}.btn-bar{flex-direction:column}}
 </style>
 </head>
 <body>
 <div class="container">
-<a href="/" class="back">← 返回主页</a>
-<h1>🤖 AI 电商营销助手</h1>
-<p class="sub">输入产品 → AI 自动生成营销方案 + 文案 + 产品图 Prompt</p>
-
-<div class="tags">
-<span class="tag active" onclick="setType(this,'comprehensive')">📊 全套方案</span>
-<span class="tag" onclick="setType(this,'copywriting')">📝 只写文案</span>
-<span class="tag" onclick="setType(this,'prompt')">🎨 只出图Prompt</span>
+<a href="/" class="back">← zhanghaixin.top</a>
+<div class="hero">
+<h1>🤖 AI 电商<span>营销助手</span></h1>
+<p class="sub">上传产品图片 + 输入名称，AI 自动生成完整营销方案<br>图片识别 · 市场分析 · 三套文案 · 产品图Prompt · 推广建议</p>
 </div>
 
-<div class="input-card">
-<label>产品名称 / 描述</label>
-<input type="text" id="product" placeholder="例如：降噪蓝牙耳机、瑜伽服、便携咖啡机">
-<label>目标平台</label>
+<div class="modes">
+<div class="mode active" onclick="setMode(this,'comprehensive')">📊 全套方案</div>
+<div class="mode" onclick="setMode(this,'copywriting')">📝 只写文案</div>
+<div class="mode" onclick="setMode(this,'prompt')">🎨 出图 Prompt</div>
+</div>
+
+<div class="input-wrap">
+<label>🖼️ 产品图片（可选）</label>
+<div id="dropZone" style="border:2px dashed var(--border);border-radius:12px;padding:24px;text-align:center;cursor:pointer;margin-bottom:18px" onclick="document.getElementById('imgInput').click()">
+  <div id="dropText" style="color:var(--muted);font-size:14px">📷 点击或拖拽上传产品图片<br><span style="font-size:12px">AI 将根据图片自动识别产品特征</span></div>
+  <img id="preview" style="display:none;max-width:100%;max-height:180px;border-radius:8px;margin:8px auto 0">
+</div>
+<input type="file" id="imgInput" accept="image/*" style="display:none" onchange="handleImage(this.files[0])">
+
+<label>🎯 产品名称</label>
+<input type="text" id="product" placeholder="例如：降噪蓝牙耳机、瑜伽服、便携咖啡机...">
 <select id="platform">
-<option value="Shopee">Shopee</option>
-<option value="TikTok Shop">TikTok Shop</option>
-<option value="Lazada">Lazada</option>
-<option value="独立站">独立站</option>
-<option value="全平台">全平台</option>
+<option value="Shopee">🛒 Shopee</option>
+<option value="TikTok Shop">📱 TikTok Shop</option>
+<option value="Lazada">📦 Lazada</option>
+<option value="独立站">🌐 独立站</option>
+<option value="全平台">🚀 全平台</option>
 </select>
-<button id="submitBtn" onclick="generate()">🚀 生成营销方案</button>
+<button class="btn" id="submitBtn" onclick="generate()">✨ 生成营销方案</button>
 </div>
 
 <div class="loading" id="loading">
 <div class="spinner"></div>
-<p style="color:var(--muted)">AI 正在分析市场并生成方案...</p>
+<p class="loading-msg">AI 正在分析市场并生成方案...</p>
 </div>
 
-<div class="result-card" id="result"></div>
+<div class="result" id="result"></div>
 
-<div class="footer"><a href="/">← zhanghaixin.top</a></div>
+<div class="btn-bar" id="btnBar">
+<button class="btn-outline" onclick="exportDoc()">📄 导出方案文档</button>
+</div>
+
+<div class="history" id="historyWrap" style="display:none">
+<h4>📋 最近生成</h4>
+<div id="historyList"></div>
+</div>
+
+<div class="footer">
+<p>AI 电商营销助手 · Coze AI · Flask · Docker · Aliyun ECS</p>
+<p><a href="https://github.com/zhx123-0/ai-marketing" target="_blank">GitHub ↗</a></p>
+</div>
 </div>
 
 <script>
-let analysisType = 'comprehensive';
+let mode='comprehensive',currentProduct='',currentContent='',imageBase64='';
 
-function setType(el, type) {
-  analysisType = type;
-  document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-}
+const dz=document.getElementById('dropZone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.style.borderColor='var(--blue)'});
+dz.addEventListener('dragleave',()=>{dz.style.borderColor='var(--border)'});
+dz.addEventListener('drop',e=>{e.preventDefault();dz.style.borderColor='var(--border)';handleImage(e.dataTransfer.files[0])});
 
-async function generate() {
-  const product = document.getElementById('product').value.trim();
-  const platform = document.getElementById('platform').value;
-  if (!product) { alert('请输入产品名称'); return; }
-
-  const btn = document.getElementById('submitBtn');
-  const loading = document.getElementById('loading');
-  const result = document.getElementById('result');
-
-  btn.disabled = true; loading.classList.add('show'); result.classList.remove('show');
-
-  const prompts = {
-    comprehensive: `请为"${product}"制定完整的营销方案。目标平台：${platform}。请按格式输出市场分析、3套营销文案、产品图Prompt、推广建议。`,
-    copywriting: `请为"${product}"撰写3套不同风格的营销文案（价格驱动型/品质驱动型/社交裂变型）。目标平台：${platform}。`,
-    prompt: `请为"${product}"设计2组产品渲染图Prompt（Midjourney/DALL-E可用），包含场景、风格、光线、构图描述。目标平台：${platform}。`
+function handleImage(file){
+  if(!file||!file.type.startsWith('image/')){alert('请选择图片文件');return}
+  const r=new FileReader();
+  r.onload=e=>{
+    imageBase64=e.target.result.split(',')[1];
+    document.getElementById('preview').src=e.target.result;
+    document.getElementById('preview').style.display='block';
+    document.getElementById('dropText').style.display='none';
   };
-
-  try {
-    const resp = await fetch('/api/generate', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({product, platform, type: analysisType, prompt: prompts[analysisType]})
-    });
-    const data = await resp.json();
-    result.innerHTML = data.content.replace(/\n/g,'<br>').replace(/## (.*)/g,'<h3>$1</h3>');
-    result.classList.add('show');
-  } catch(e) {
-    result.innerHTML = '❌ 生成失败，请检查后端服务是否运行';
-    result.classList.add('show');
-  }
-  btn.disabled = false; loading.classList.remove('show');
+  r.readAsDataURL(file);
 }
+
+function setMode(el,m){mode=m;document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));el.classList.add('active')}
+
+async function generate(){
+  const product=document.getElementById('product').value.trim();
+  const platform=document.getElementById('platform').value;
+  if(!product){alert('请输入产品名称');return}
+  currentProduct=product;
+  const btn=document.getElementById('submitBtn'),loading=document.getElementById('loading'),result=document.getElementById('result'),bar=document.getElementById('btnBar');
+  btn.disabled=true;loading.classList.add('show');result.classList.remove('show');bar.classList.remove('show');
+  const prompts={comprehensive:`请为"${product}"制定完整营销方案。平台：${platform}。按格式输出：市场分析、3套文案(价格驱动/品质驱动/社交裂变)、产品图Prompt(Midjourney/DALL-E)、推广建议。`,copywriting:`请为"${product}"写3套不同风格营销文案(价格驱动/品质驱动/社交裂变)。平台：${platform}。`,prompt:`请为"${product}"设计2组产品图Prompt(Midjourney/DALL-E)，含场景、风格、光线、构图描述。平台：${platform}。`};
+  try{
+    const resp=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product,platform,type:mode,prompt:prompts[mode],image:imageBase64})});
+    const data=await resp.json();
+    currentContent=data.content;
+    result.innerHTML=data.content.replace(/\n/g,'<br>').replace(/## (.*)/g,'<h3>$1</h3>');
+    result.classList.add('show');bar.classList.add('show');
+    loadHistory();
+  }catch(e){result.innerHTML='❌ 生成失败，请重试';result.classList.add('show')}
+  btn.disabled=false;loading.classList.remove('show');
+}
+
+async function exportDoc(){
+  const resp=await fetch('/api/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:currentProduct,platform:document.getElementById('platform').value,content:currentContent})});
+  const blob=await resp.blob();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='';a.click();URL.revokeObjectURL(a.href)
+}
+
+async function loadHistory(){
+  try{
+    const r=await fetch('/api/history');const data=await r.json();
+    if(!data.length)return;
+    document.getElementById('historyWrap').style.display='block';
+    document.getElementById('historyList').innerHTML=data.reverse().slice(0,10).map(h=>`<span class="hist-item" onclick="loadRecord('${h.product}','${h.platform}')">${h.product}</span>`).join('');
+    window._h=data;
+  }catch(e){}
+}
+function loadRecord(p,pl){
+  const rec=window._h.find(h=>h.product===p&&h.platform===pl);
+  if(!rec)return;
+  currentProduct=rec.product;currentContent=rec.content;
+  document.getElementById('product').value=rec.product;
+  document.getElementById('platform').value=rec.platform;
+  document.getElementById('result').innerHTML=rec.content.replace(/\n/g,'<br>').replace(/## (.*)/g,'<h3>$1</h3>');
+  document.getElementById('result').classList.add('show');
+  document.getElementById('btnBar').classList.add('show');
+}
+loadHistory();
 </script>
 </body>
 </html>
